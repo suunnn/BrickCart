@@ -4,6 +4,7 @@ const path=require('node:path');
 const {createHash}=require('node:crypto');
 const {execFileSync}=require('node:child_process');
 const {createZip,verifyZip}=require('./zip.cjs');
+const { iconFiles } = require('./icons.cjs');
 
 const root=path.resolve(__dirname,'..');
 const src=path.join(root,'src');
@@ -38,6 +39,9 @@ function publicFile(name){
 
 function build(tag){
   const entries=new Map(files.map(name=>[name,publicFile(name)]));
+  for (const [name, png] of iconFiles()) {
+    entries.set(name, png);
+  }
   const manifest=JSON.parse(entries.get('manifest.json').toString());
   const version=checkedVersion(manifest.version,require('../package.json').version,tag);
   if(fs.lstatSync(dist,{throwIfNoEntry:false})?.isSymbolicLink())throw Error('dist 不能是符号链接');

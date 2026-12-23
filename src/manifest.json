@@ -1,7 +1,13 @@
 {
   "manifest_version": 3,
   "name": "积木选件 · BrickCart",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "description": "按 BrickLink XML 在指定淘宝店内查找零件，确认颜色及包装后批量加入购物车。",
   "permissions": [
     "storage",
@@ -14,6 +20,12 @@
     "service_worker": "open.js"
   },
   "action": {
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    },
     "default_title": "打开积木选件 · BrickCart"
   }
 }

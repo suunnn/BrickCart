@@ -85,4 +85,4 @@ function verifyZip(zip,files){
   return verified;
 }
 
-module.exports={createZip,verifyZip};
+module.exports = { createZip, verifyZip, checksum };

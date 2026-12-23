@@ -11,6 +11,16 @@ const root = process.argv[2];
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const manifest = JSON.parse(read('manifest.json'));
 assert.equal(manifest.manifest_version, 3);
+assert.deepEqual(manifest.icons, manifest.action.default_icon);
+for (const size of [16, 32, 48, 128]) {
+  const file = manifest.icons[size];
+  assert.equal(file, `icon${size}.png`);
+  const bytes = fs.readFileSync(path.join(root, file));
+  assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(bytes.readUInt32BE(16), size);
+  assert.equal(bytes.readUInt32BE(20), size);
+  assert.equal(bytes[25], 6, 'Expected an RGBA icon');
+}
 assert.deepEqual(manifest.permissions, ['storage', 'scripting']);
 assert.deepEqual(manifest.host_permissions, ['https://*.taobao.com/*']);
 const panel = read('index.html');

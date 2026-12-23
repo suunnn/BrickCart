@@ -1,13 +1,18 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),http=require('node:http');
 const {execFileSync}=require('node:child_process');
+const { iconFiles } = require('./scripts/icons.cjs');
 const supplied=process.argv[3]&&path.resolve(process.argv[3]);
 process.chdir(__dirname);
 const cmd=process.argv[2]||'test',config='.local-target';
 const getTarget=()=>fs.existsSync(config)?fs.readFileSync(config,'utf8').trim():path.resolve('BrickCart');
 const files=()=>fs.readdirSync('src').filter(x=>!x.startsWith('.')).sort();
+const icons = iconFiles();
 function digest(){
  const hash=crypto.createHash('sha256');
+ for (const [name, data] of icons) {
+   hash.update(name).update(data);
+ }
  for(const name of files()){
    if(!fs.lstatSync('src/'+name).isFile()||!/^[-a-zA-Z0-9_.\u4e00-\u9fff]+$/.test(name))throw Error('src 只支持单层普通文件');
    hash.update(name+'\0').update(fs.readFileSync('src/'+name)).update('\0');
@@ -45,6 +50,7 @@ function build(dir=getTarget()){
  if(standard&&!fs.existsSync(dir))fs.mkdirSync(dir);
  if(!standard||fs.readdirSync(dir).length)validate(dir);
  const entries=files().map(name=>[name,fs.readFileSync('src/'+name)]);
+ entries.push(...icons);
  if(revision!==digest())throw Error('源码已更新，重试');
  entries.push(['revision.js',Buffer.from("globalThis.brickRevision='"+revision+"';\n")]);
  // Publish the marker last, after every runtime file is in place.
@@ -80,7 +86,7 @@ function link(){
  if(target===__dirname||target===path.resolve('src')||target.startsWith(path.resolve('backup')+path.sep))throw Error('请选择原插件路径');
  const dest=path.resolve('backup',String(Date.now()));
  fs.mkdirSync(dest,{recursive:true});
- for(const name of [...files(),'local.json','revision.js','arm.xml']){
+ for(const name of [...files(), ...icons.map(([name]) => name), 'local.json','revision.js','arm.xml']){
   const src=path.join(target,name);
   if(fs.existsSync(src)&&fs.lstatSync(src).isFile())fs.copyFileSync(src,path.join(dest,name));
  }
