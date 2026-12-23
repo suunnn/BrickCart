@@ -5,6 +5,7 @@ backup/
 .DS_Store
 node_modules/
 dist/
+/docs/chrome-web-store.md
 AGENTS.md
 .env
 .env.*

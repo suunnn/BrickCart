@@ -31,24 +31,39 @@ header,
   justify-content: space-between;
 }
 header {
-  color: white;
-  border-radius: 16px;
-  padding: 22px 26px;
-  background: #103b40;
+  background: white;
+  border: 1px solid #d9e4e0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  gap: 12px 20px;
 }
-.tag {
-  letter-spacing: 0.12em;
-  color: #8fe2ca;
-  font-size: 12px;
+.pageTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 390px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-h1,
+.pageTitle h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.checklistMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 2px;
+  color: #526963;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#activeShop {
+  color: #216a60;
+}
 h2 {
   margin: 4px 0;
-}
-header button {
-  color: white;
-  background: #205056;
-  border-color: #427075;
 }
 button,
 input,
@@ -618,16 +633,16 @@ td:nth-child(5) small {
   align-items: center;
   gap: 6px;
   padding: 7px 13px;
-  border: 1px solid #9be8cf;
+  border: 1px solid #cce3dd;
   border-radius: 7px;
-  background: #baf4df;
-  color: #103b40;
+  background: #eff8f5;
+  color: #17695a;
   text-decoration: none;
   font-weight: 600;
 }
 .manualLink:hover,
 .manualLink:focus-visible {
-  background: white;
+  background: #d4eee8;
 }
 .manualLink::before {
   content: '';

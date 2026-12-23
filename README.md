@@ -90,8 +90,8 @@ BrickCart 是一款 Chrome 扩展，帮助你按 BrickLink XML 清单在指定�
 | `npm run update` | 测试并构建本地开发版，默认输出到 `BrickCart/` |
 | `npm run watch` | 监听源码，在开发版清单空闲时重载 |
 | `npm run build` | 测试、打包并验证正式版，输出 ZIP 和 SHA-256 校验文件到 `dist/` |
-| `npm run release -- --tag v1.0.1` | 本地执行同一构建并核对版本标签，不上传文件 |
+| `npm run release -- --tag v1.0.2` | 本地执行同一构建并核对版本标签，不上传文件 |
 
-分支推送和 Pull Request 触发构建检查。也可以在 GitHub Actions 中选择 BrickCart，在 main 上手动输入版本标签发布。向 GitHub 推送与版本号一致的新标签（如 `v1.0.1`）后，GitHub Actions 会在检查通过后创建 Release 并附上 ZIP 和校验文件。
+分支推送和 Pull Request 触发构建检查。也可以在 GitHub Actions 中选择 BrickCart，在 main 上手动输入版本标签发布。向 GitHub 推送与版本号一致的新标签（如 `v1.0.2`）后，GitHub Actions 会在检查通过后创建 Release 并附上 ZIP 和校验文件。
 
 [本地开发与浏览器验证](docs/development.md) · [发布步骤](docs/releasing.md) · [更新记录](CHANGELOG.md) · [MIT 许可证](LICENSE)

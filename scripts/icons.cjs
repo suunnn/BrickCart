@@ -6,8 +6,10 @@ const { deflateSync } = require('node:zlib');
 const { checksum } = require('./zip.cjs');
 
 const sizes = [16, 32, 48, 128];
-const frame = 0x103c44;
-const mint = 0xcbfff1;
+const frame = 0xff5000;
+const basket = 0xff7215;
+const rim = 0xe63d00;
+const white = 0xffffff;
 
 function box(x, y, halfWidth, halfHeight, radius) {
   const dx = Math.max(0, Math.abs(x) - halfWidth + radius);
@@ -41,19 +43,19 @@ const blue = brick(90, 57, 0.25, 0x3289fc, 0x77d3ff, 0x1c5ad8);
 function colorAt(x, y, small) {
   // The wheels, axle, handle and basket overlap the load.
   const wheel = Math.hypot(Math.abs(x - 72) - 19, y - 104);
-  if (wheel < 8) return !small && wheel < 3.2 ? mint : frame;
+  if (wheel < 8) return !small && wheel < 3.2 ? white : frame;
   if (box(x - 70, y - 91, 28, 3.5, 3.5)) return frame;
   if (box(x - 25, y - 39, 9, 4, 4)) return frame;
   if (y >= 39 && y <= 91 && Math.abs(x - 30 - (y - 39) * 0.3) < 4) return frame;
 
   const depth = y - 61;
   const width = 38 - depth * 0.29;
-  if (box(x - 73, depth, 39, 3.5, 3.5)) return frame;
+  if (box(x - 73, depth, 39, 3.5, 3.5)) return depth < -1.5 ? rim : frame;
   if (depth >= 0 && depth < 24 && Math.abs(x - 73) < width) {
     if (depth < 3 || depth > 20 || Math.abs(x - 73) > width - 3) return frame;
     const slot = Math.abs(x - 73);
-    if (box(Math.min(slot, Math.abs(slot - 16)), depth - 11.5, 3.2, 5.3, 3.2)) return mint;
-    return depth > 17 ? 0x008573 : 0x00b693;
+    if (box(Math.min(slot, Math.abs(slot - 16)), depth - 11.5, 3.2, 5.3, 3.2)) return white;
+    return depth > 17 ? frame : basket;
   }
   const load = gold(x, y, small) ?? blue(x, y, small) ?? coral(x, y, small);
   if (load != null) return load;
