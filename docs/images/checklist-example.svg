@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="396" viewBox="0 0 1120 396"
+     font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+     role="img" aria-labelledby="title description">
+  <title id="title">示例清单的筛选和导出范围</title>
+  <desc id="description">导入 example.xml，共三条二十二件。搜索编号 2780 留下黑色和蓝色两条，若只勾选黑色，则仅导出黑色一条。</desc>
+  <rect width="1120" height="396" rx="20" fill="#edf4f2"/>
+
+  <!-- 导入后按需求件数从多到少排列，绿色底纹标出命中搜索词的两行。 -->
+  <rect x="24" y="24" width="534" height="348" rx="15" fill="#fff" stroke="#cfdfdb"/>
+  <text font-size="19" font-weight="bold" fill="#007460" x="54" y="74">01</text>
+  <text font-size="24" font-weight="bold" fill="#153c40" x="99" y="75">导入示例清单</text>
+  <text font-size="24" font-weight="bold" fill="#153c40" x="526" y="75" text-anchor="end">3 条 · 22 件</text>
+  <path d="M54 99 H528" stroke="#d4e2de"/>
+  <g class="headers">
+    <text font-size="18" fill="#49666a" x="61" y="134">零件编号</text>
+    <text font-size="18" fill="#49666a" x="230" y="134">目标色 · 色号</text>
+    <text font-size="18" fill="#49666a" x="517" y="134" text-anchor="end">需求</text>
+  </g>
+  <rect x="43" y="151" width="496" height="61" rx="9" fill="#ddf5ec"/>
+  <rect x="43" y="285" width="496" height="61" rx="9" fill="#ddf5ec"/>
+  <g class="parts">
+    <text font-size="23" font-weight="bold" fill="#153c40" x="61" y="190">2780</text>
+    <circle cx="241" cy="182" r="11" fill="#1c2528"/>
+    <text font-size="21" fill="#153c40" x="266" y="190">黑色 · 11</text>
+    <text font-size="21" fill="#153c40" x="517" y="190" text-anchor="end">12 件</text>
+    <text font-size="23" font-weight="bold" fill="#153c40" x="61" y="257">32054</text>
+    <circle cx="241" cy="249" r="11" fill="#b1b9c4" stroke="#8e9ba6"/>
+    <text font-size="21" fill="#153c40" x="266" y="257">浅蓝灰 · 86</text>
+    <text font-size="21" fill="#153c40" x="517" y="257" text-anchor="end">6 件</text>
+    <text font-size="23" font-weight="bold" fill="#153c40" x="61" y="324">2780</text>
+    <circle cx="241" cy="316" r="11" fill="#1767b8"/>
+    <text font-size="21" fill="#153c40" x="266" y="324">蓝色 · 7</text>
+    <text font-size="21" fill="#153c40" x="517" y="324" text-anchor="end">4 件</text>
+  </g>
+
+  <path d="M578 198 H614 M605 189 L614 198 L605 207" stroke="#388274"
+        stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="634" y="24" width="462" height="158" rx="15" fill="#fff" stroke="#cfdfdb"/>
+  <text font-size="19" font-weight="bold" fill="#007460" x="662" y="71">02</text>
+  <text font-size="24" font-weight="bold" fill="#153c40" x="706" y="72">搜索 2780</text>
+  <text font-size="24" font-weight="bold" fill="#153c40" x="1066" y="72" text-anchor="end">导出 2 条</text>
+  <circle cx="675" cy="125" r="11" fill="#1c2528"/>
+  <text font-size="21" fill="#153c40" x="699" y="133">黑色 12 件</text>
+  <circle cx="882" cy="125" r="11" fill="#1767b8"/>
+  <text font-size="21" fill="#153c40" x="906" y="133">蓝色 4 件</text>
+  <path d="M866 190 V206 M859 199 L866 206 L873 199" stroke="#388274"
+        stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="634" y="214" width="462" height="158" rx="15" fill="#103b40"/>
+  <text font-size="19" font-weight="bold" fill="#98e7d4" x="662" y="264">03</text>
+  <text font-size="24" font-weight="bold" fill="#ffffff" x="706" y="265">只勾选黑色</text>
+  <text font-size="24" font-weight="bold" fill="#98e7d4" x="1066" y="265" text-anchor="end">导出 1 条</text>
+  <rect x="663" y="306" width="25" height="25" rx="5" fill="#98e7d4"/>
+  <path d="M669 318 L674 323 L683 313" stroke="#103b40" stroke-width="3"
+        fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text font-size="21" fill="#ffffff" x="702" y="326">2780 · 黑色 · 12 件</text>
+</svg>

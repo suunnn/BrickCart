@@ -1,0 +1,16 @@
+{
+  "name": "brickcart-dev",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "engines": {"node": ">=18"},
+  "scripts": {
+    "test": "node dev.cjs test",
+    "build": "npm test && node scripts/release.cjs",
+    "release": "npm run build --",
+    "update": "node dev.cjs update",
+    "watch": "node dev.cjs watch",
+    "check": "node dev.cjs check",
+    "live": "node dev.cjs live"
+  }
+}

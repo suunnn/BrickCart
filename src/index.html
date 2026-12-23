@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>积木选件 · BrickCart</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="tag">
+            BRICK CART　 /　
+            <span id="activeShop"></span>
+          </div>
+          <h1 id="name">积木选件</h1>
+          <div id="stats"></div>
+        </div>
+        <div class="buttons">
+          <a
+            class="manualLink"
+            href="manual.html"
+            target="_blank"
+            rel="noopener"
+            title="在新标签页打开功能手册"
+          >
+            功能手册
+          </a>
+          <button id="openCatalog" disabled>商品库</button>
+          <button id="load">导入 XML</button>
+          <input hidden type="file" id="file" accept=".xml" />
+        </div>
+      </header>
+      <section class="intro">
+        <span>导入 XML → 应用店铺 → 查找零件 → 核对规格与数量 → 确认加购</span>
+      </section>
+      <div class="bar shopBar">
+        <label for="shopUrl">淘宝店铺链接</label>
+        <div id="shopPicker">
+          <input
+            id="shopUrl"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="https://shop123456789.taobao.com/"
+            aria-controls="shopList"
+          />
+          <button
+            id="showShops"
+            aria-label="选择已保存的店铺"
+            title="选择已保存的店铺"
+            aria-controls="shopList"
+            aria-expanded="false"
+            disabled
+          >
+            ▾
+          </button>
+          <div id="shopList" role="group" aria-label="已保存的店铺" hidden></div>
+        </div>
+        <button id="applyShop" disabled>应用店铺</button>
+        <button id="manageShops" aria-haspopup="dialog" aria-controls="shopDialog" disabled>店铺管理</button>
+        <span id="shopHint" role="status"></span>
+      </div>
+      <div class="bar">
+        <input type="search" id="filter" placeholder="编号、颜色、商品名" />
+        <div class="buttons">
+          <select id="status">
+            <option value="">全部状态</option>
+            <option>待查</option>
+            <option>待选商品</option>
+            <option>待读规格</option>
+            <option>待确认</option>
+            <option>已确认</option>
+            <option>待核账</option>
+            <option>已加购</option>
+            <option>缺件</option>
+            <option>自备</option>
+          </select>
+          <button id="refreshFilter" title="按当前状态和搜索词重新筛选，保留勾选和任务进度">刷新筛选</button>
+          <button id="export" disabled>导出 CSV（0 条）</button>
+        </div>
+        <select id="cacheMode" aria-label="查找和批量读取方式">
+          <option value="prefer">优先使用缓存</option>
+          <option value="fresh">强制刷新</option>
+        </select>
+        <button id="lookup">只查商品</button>
+        <button id="readAll">批量读规格</button>
+        <button id="match">查找并读规格</button>
+        <button
+          id="matchForeground"
+          title="跳过本地缓存，在同一前台工作页查找并读规格，相邻两条联网记录之间随机等待"
+        >
+          前台查找并读规格
+        </button>
+        <button id="batchConfirm" disabled title="核对当前范围内的待确认记录，仅更新清单">批量确认</button>
+        <button id="dry">预演已确认项</button>
+        <button class="primary" id="add">批量加购</button>
+        <button id="workTab" disabled>查看工作页</button>
+        <button id="stop" disabled>停止</button>
+        <button id="clearMatches" disabled title="清空当前筛选范围内的商品和规格，保留零件及需求数量">
+          清空当前匹配
+        </button>
+      </div>
+      <div class="batchBar">
+        <span id="selection"></span>
+        <button id="unselect">取消勾选</button>
+        <label>
+          每组联网
+          <input id="groupSize" type="number" min="1" max="3000" value="5" />
+          条
+        </label>
+        <label>
+          随机间隔
+          <input id="minWait" type="number" min="1" max="3600" value="3" aria-label="最短等待秒数" />
+          到
+          <input id="maxWait" type="number" min="1" max="3600" value="6" aria-label="最长等待秒数" />
+          秒
+        </label>
+      </div>
+      <div class="batchLine">
+        <progress id="batchProgress" aria-label="批量进度" hidden></progress>
+        <span id="batchStatus"></span>
+        <button id="resumeBatch" hidden>继续任务</button>
+        <button id="cancelBatch" hidden>结束任务</button>
+      </div>
+      <div class="notice">
+        <span id="msg" role="status">准备就绪</span>
+        <b id="summary"></b>
+      </div>
+      <div class="wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>
+                <label class="rowChoice">
+                  <input id="selectAll" type="checkbox" aria-label="全选当前筛选结果" />
+                  编号与目标色
+                </label>
+              </th>
+              <th>店铺商品</th>
+              <th>规格组合 · 按页面顺序</th>
+              <th>需求（件） / 每份件数</th>
+              <th>拍几份</th>
+              <th>进度</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="emptyList" role="status" hidden></div>
+      </div>
+      <!-- dev-only -->
+      <div class="devpanel">
+        <b>本地开发</b>
+        <span id="devState" role="status">正在自检</span>
+        <button id="probe" disabled>淘宝预演（不加购）</button>
+      </div>
+      <!-- /dev-only -->
+      <footer>
+        BrickCart
+        <span id="extensionVersion"></span>
+        　·　状态保存在当前 Chrome 中　·　没有价格监控，库存及最终金额以淘宝为准
+      </footer>
+      <dialog id="shopDialog" aria-labelledby="shopTitle" aria-describedby="shopDescription">
+        <div class="shopHeading">
+          <h2 id="shopTitle" tabindex="-1" autofocus>店铺管理</h2>
+          <span id="shopCount"></span>
+        </div>
+        <p id="shopDescription">店名仅在本地显示。移除或清空列表会保留当前店铺、清单进度和商品库。</p>
+        <div id="shopRows"></div>
+        <p id="emptyShops" hidden>暂无已保存的店铺。点击「应用店铺」后会自动保存。</p>
+        <p id="shopFeedback" role="status"></p>
+        <form method="dialog">
+          <button id="clearShops" type="button" disabled>清空已保存店铺</button>
+          <button id="closeShops">关闭</button>
+        </form>
+      </dialog>
+      <dialog id="catalogDialog" aria-labelledby="catalogTitle">
+        <h2 id="catalogTitle">本地商品库</h2>
+        <p>
+          <span id="catalogShop"></span>
+          · 商品库按店铺保存。清空匹配或导入清单会保留商品库。
+        </p>
+        <p>规格仅供参考。颜色、包装和数量按当前清单重新计算，库存以淘宝为准。</p>
+        <div class="bar">
+          <input
+            type="search"
+            id="catalogQuery"
+            placeholder="搜索编号、商品名或商品 ID"
+            aria-label="搜索商品库"
+          />
+          <span id="catalogCount" role="status"></span>
+        </div>
+        <div id="catalogRows"></div>
+        <form method="dialog">
+          <button id="emptyCatalog" type="button">清空商品库</button>
+          <button>关闭</button>
+        </form>
+      </dialog>
+      <dialog id="confirmReview" aria-labelledby="confirmTitle">
+        <h2 id="confirmTitle">批量确认</h2>
+        <p>
+          请核对
+          <span id="confirmShop"></span>
+          的商品、规格和包装。确认只更新清单，不会加购。
+        </p>
+        <p id="confirmCount"></p>
+        <div class="confirmBody">
+          <details id="confirmSkip">
+            <summary id="confirmSkipTitle"></summary>
+            <div id="confirmReasons"></div>
+          </details>
+          <div id="confirmList"></div>
+        </div>
+        <form method="dialog">
+          <button value="cancel" autofocus>取消</button>
+          <button id="applyConfirm" class="primary" value="confirm" disabled>确认</button>
+        </form>
+      </dialog>
+      <dialog id="review">
+        <h2>核对本次加购</h2>
+        <p>
+          店铺
+          <strong id="reviewShop"></strong>
+          。以下各行将分别加入购物车，数量均为新增份数。请核对卖家、实际颜色、每份件数和购物车已有数量。
+        </p>
+        <div id="order"></div>
+        <form method="dialog">
+          <button value="cancel" autofocus>取消</button>
+          <button class="primary" value="ok">确认加入购物车</button>
+        </form>
+      </dialog>
+      <dialog id="clearReview" aria-labelledby="clearTitle">
+        <h2 id="clearTitle">清空当前匹配？</h2>
+        <p id="clearCount"></p>
+        <p>清空候选商品、规格、包装、手填份数、确认和预演记录，状态改为「待查」。此操作无法撤销。</p>
+        <p>保留零件编号、颜色和需求数量。跳过已加购、待核账、自备和缺件记录，不影响商品库或淘宝购物车。</p>
+        <form method="dialog">
+          <button value="cancel" autofocus>取消</button>
+          <button id="confirmClear" value="clear">确认清空</button>
+        </form>
+      </dialog>
+    </main>
+    <!-- dev-only -->
+    <script src="revision.js"></script>
+    <!-- /dev-only -->
+    <script src="core.js"></script>
+    <script src="page.js"></script>
+    <script src="catalog.js"></script>
+    <script src="batch.js"></script>
+    <script src="app.js"></script>
+    <!-- dev-only -->
+    <script src="dev.js"></script>
+    <!-- /dev-only -->
+  </body>
+</html>
