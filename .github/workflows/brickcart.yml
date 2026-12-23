@@ -1,6 +1,12 @@
 name: BrickCart
 
 "on":
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '从 main 发布的版本标签，例如 v1.0.0'
+        required: true
+        type: string
   pull_request:
   push:
     branches: ['**']
@@ -8,6 +14,9 @@ name: BrickCart
 
 permissions:
   contents: read
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
 jobs:
   build:
@@ -25,15 +34,19 @@ jobs:
       - name: Test, package and verify
         shell: bash
         run: |
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            npm run release -- --tag "$GITHUB_REF_NAME"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::手动发布只允许从 main 分支运行"
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch || "$GITHUB_REF_TYPE" == tag ]]; then
+            npm run release -- --tag "$RELEASE_TAG"
           else
             npm run build
           fi
       - name: Check ZIP with an independent reader
         run: unzip -t dist/BrickCart-v*.zip
       - name: Save verified release assets
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_type == 'tag')
         uses: actions/upload-artifact@v7.0.2
         with:
           name: brickcart
@@ -45,7 +58,9 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created
+    if: >-
+      (github.event_name == 'push' && github.ref_type == 'tag' && github.event.created) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -61,9 +76,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          archive="BrickCart-${GITHUB_REF_NAME}.zip"
+          archive="BrickCart-${RELEASE_TAG}.zip"
           sha256sum --check "$archive.sha256"
-          gh release create "$GITHUB_REF_NAME" "$archive" "$archive.sha256" \
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            # 创建新标签，已有标签仅在指向同一提交时允许重试。
+            api="repos/$GITHUB_REPOSITORY/git"
+            if ! gh api --silent --method POST "$api/refs" \
+              -f ref="refs/tags/$RELEASE_TAG" -f sha="$GITHUB_SHA"; then
+              existing=$(gh api "$api/ref/tags/$RELEASE_TAG" --jq '.object.sha')
+              [[ "$existing" == "$GITHUB_SHA" ]] || exit 1
+            fi
+          fi
+          gh release create "$RELEASE_TAG" "$archive" "$archive.sha256" \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
-            --title "BrickCart $GITHUB_REF_NAME" \
+            --title "BrickCart $RELEASE_TAG" \
             --notes "下载 $archive 并解压。在 chrome://extensions 启用开发者模式，点击「加载已解压的扩展程序」，选择包含 manifest.json 的文件夹。升级前请保留原扩展和目录，先导出 CSV 核对进度。"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "$archive" --pattern "$archive.sha256" --dir downloaded
+          cmp "$archive" "downloaded/$archive"
+          cmp "$archive.sha256" "downloaded/$archive.sha256"
+          sha256sum "$archive"
